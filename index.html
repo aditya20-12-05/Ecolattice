@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLattice — Brand Strategy Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --sage:#a5c19d;
+  --forest:#4f6454;
+  --mist:#d8d7e1;
+  --cream:#f2efe8;
+  --cork:#e8e2d5;
+  --cork-dark:#d4cdbf;
+  --ink:#1e241f;
+  --ink-soft:#4a5045;
+  --orange:#e07830;
+  --blue:#4a7fa5;
+  --yellow:#d4a017;
+  --red:#b84040;
+  --white:#fafaf8;
+  --pin-shadow: 0 6px 24px rgba(0,0,0,0.18);
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Epilogue',system-ui,sans-serif;
+}
+
+html{height:100%}
+body{
+  font-family:var(--sans);
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* CORK TEXTURE */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    radial-gradient(ellipse at 20% 30%, rgba(165,193,157,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(79,100,84,0.06) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+}
+
+/* HEADER */
+.board-header{
+  position:relative;
+  z-index:10;
+  padding:2.5rem 3rem 0;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:1rem;
+}
+.brand-lock{display:flex;flex-direction:column;gap:2px}
+.brand-name{
+  font-family:var(--serif);
+  font-size:2.2rem;
+  color:var(--forest);
+  letter-spacing:-0.01em;
+  line-height:1;
+}
+.brand-name span{color:var(--orange);font-style:italic}
+.brand-tagline{
+  font-size:0.72rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  opacity:0.6;
+}
+.header-note{
+  font-size:0.78rem;
+  color:var(--ink-soft);
+  opacity:0.55;
+  font-weight:300;
+  font-style:italic;
+  text-align:right;
+  line-height:1.5;
+}
+
+/* PIN LINE */
+.pin-line{
+  position:relative;
+  z-index:10;
+  height:2px;
+  background:linear-gradient(to right, transparent, var(--cork-dark), transparent);
+  margin:1.5rem 3rem 0;
+  opacity:0.5;
+}
+
+/* BOARD GRID */
+.board{
+  position:relative;
+  z-index:10;
+  padding:2.5rem 3rem 5rem;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1.75rem;
+  align-items:start;
+}
+
+/* PINNED CARD */
+.card{
+  position:relative;
+  background:var(--white);
+  border-radius:3px;
+  padding:1.4rem 1.4rem 1.2rem;
+  cursor:pointer;
+  transition:transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s;
+  box-shadow:
+    0 1px 2px rgba(0,0,0,0.06),
+    0 4px 16px rgba(0,0,0,0.1),
+    0 0 0 0.5px rgba(0,0,0,0.06);
+  user-select:none;
+}
+.card::before{
+  content:'';
+  position:absolute;
+  top:-10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:14px;height:14px;
+  border-radius:50%;
+  z-index:5;
+  box-shadow:0 2px 4px rgba(0,0,0,0.3);
+}
+.card:hover{
+  transform:translateY(-6px) rotate(0.4deg);
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.08),
+    0 12px 36px rgba(0,0,0,0.16),
+    0 0 0 0.5px rgba(0,0,0,0.06);
+}
+/* slight rotation per card for that real pinboard feel */
+.card:nth-child(2n){transform:rotate(-0.8deg)}
+.card:nth-child(2n):hover{transform:translateY(-6px) rotate(-0.4deg)}
+.card:nth-child(3n){transform:rotate(1.1deg)}
+.card:nth-child(3n):hover{transform:translateY(-6px) rotate(0.5deg)}
+.card:nth-child(5n){transform:rotate(-1.4deg)}
+.card:nth-child(5n):hover{transform:translateY(-6px) rotate(-0.7deg)}
+
+/* PIN COLORS per category */
+.card[data-cat="audit"]::before{background:#c4995a}
+.card[data-cat="strategy"]::before{background:var(--blue)}
+.card[data-cat="typeface"]::before{background:var(--forest)}
+.card[data-cat="mascot"]::before{background:var(--orange)}
+.card[data-cat="story"]::before{background:var(--red)}
+.card[data-cat="templates"]::before{background:var(--yellow)}
+.card[data-cat="schedule"]::before{background:var(--sage)}
+
+/* CARD INNER */
+.card-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:0.58rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  padding:0.25rem 0.6rem;
+  border-radius:100px;
+  margin-bottom:0.9rem;
+  font-weight:500;
+}
+.card-title{
+  font-family:var(--serif);
+  font-size:1.18rem;
+  color:var(--ink);
+  line-height:1.2;
+  margin-bottom:0.5rem;
+}
+.card-title em{font-style:italic;color:var(--forest)}
+.card-preview{
+  font-size:0.76rem;
+  color:var(--ink-soft);
+  line-height:1.65;
+  font-weight:300;
+  margin-bottom:1rem;
+  opacity:0.85;
+}
+.card-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-top:0.75rem;
+  border-top:1px dashed rgba(0,0,0,0.1);
+}
+.card-num{
+  font-size:2rem;
+  font-family:var(--serif);
+  color:rgba(0,0,0,0.06);
+  line-height:1;
+  font-style:italic;
+}
+.card-open{
+  font-size:0.64rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--forest);
+  opacity:0.55;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.card-open svg{width:10px;height:10px;stroke:currentColor;fill:none}
+
+/* CARD ACCENT STRIP */
+.card-strip{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+  border-radius:3px 3px 0 0;
+}
+
+/* TAPE EFFECT on some cards */
+.card::after{
+  content:'';
+  position:absolute;
+  width:48px;height:14px;
+  background:rgba(216,215,225,0.55);
+  border-radius:2px;
+  top:-7px;right:18px;
+  display:none;
+}
+.card:nth-child(even)::after{display:block}
+.card:nth-child(even)::before{display:none}
+
+/* VISUAL PREVIEWS inside cards */
+.mini-swatches{display:flex;gap:4px;margin-bottom:0.75rem}
+.mini-swatch{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.5)}
+
+.audit-bars{display:flex;flex-direction:column;gap:4px;margin-bottom:0.75rem}
+.audit-bar-row{display:flex;align-items:center;gap:6px;font-size:0.6rem;color:var(--ink-soft)}
+.audit-bar-track{flex:1;height:4px;background:rgba(0,0,0,0.07);border-radius:2px;overflow:hidden}
+.audit-bar-fill{height:100%;border-radius:2px;background:var(--sage)}
+
+.category-dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:0.75rem}
+.cat-dot{width:10px;height:10px;border-radius:50%}
+
+.type-sample{
+  font-family:var(--serif);
+  font-size:1.5rem;
+  color:var(--forest);
+  font-style:italic;
+  margin-bottom:0.5rem;
+  line-height:1;
+}
+
+.mascot-mini{
+  width:56px;height:56px;
+  margin-bottom:0.75rem;
+}
+
+/* ─── MODAL ─────────────────────────────── */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(30,36,31,0.55);
+  backdrop-filter:blur(4px);
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:2rem;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.3s;
+}
+.overlay.open{opacity:1;pointer-events:all}
+
+.modal{
+  background:var(--white);
+  border-radius:6px;
+  width:100%;
+  max-width:780px;
+  max-height:85vh;
+  overflow-y:auto;
+  position:relative;
+  transform:scale(0.92) translateY(20px);
+  transition:transform 0.35s cubic-bezier(.34,1.4,.64,1);
+  box-shadow:0 32px 80px rgba(0,0,0,0.25);
+}
+.overlay.open .modal{transform:scale(1) translateY(0)}
+
+.modal-header{
+  padding:2rem 2rem 1.25rem;
+  border-bottom:1px solid rgba(0,0,0,0.07);
+  position:sticky;top:0;
+  background:var(--white);
+  z-index:5;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:1rem;
+}
+.modal-eyebrow{
+  font-size:0.62rem;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  margin-bottom:0.4rem;
+  font-weight:500;
+}
+.modal-title{
+  font-family:var(--serif);
+  font-size:1.9rem;
+  line-height:1.1;
+  color:var(--ink);
+}
+.modal-title em{font-style:italic;color:var(--forest)}
+.modal-close{
+  width:34px;height:34px;
+  border-radius:50%;
+  border:1px solid rgba(0,0,0,0.12);
+  background:transparent;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:18px;
+  color:var(--ink-soft);
+  transition:background 0.15s;
+}
+.modal-close:hover{background:rgba(0,0,0,0.05)}
+.modal-body{padding:1.75rem 2rem 2.5rem}
+
+/* MODAL CONTENT STYLES */
+.modal-section{margin-bottom:1.75rem}
+.modal-section:last-child{margin-bottom:0}
+.ms-label{
+  font-size:0.62rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  opacity:0.55;
+  margin-bottom:0.6rem;
+  font-weight:500;
+}
+.ms-text{
+  font-size:0.88rem;
+  line-height:1.8;
+  color:var(--ink-soft);
+  font-weight:300;
+}
+.ms-text strong{font-weight:500;color:var(--ink)}
+
+.highlight-box{
+  border-radius:4px;
+  padding:1.1rem 1.25rem;
+  margin:0.75rem 0;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:1.05rem;
+  line-height:1.6;
+}
+
+.finding-list{display:flex;flex-direction:column;gap:0.6rem}
+.finding{
+  display:flex;gap:0.75rem;
+  padding:0.85rem 1rem;
+  border-radius:4px;
+  background:rgba(0,0,0,0.025);
+  border-left:3px solid var(--sage);
+  align-items:flex-start;
+}
+.finding-num{
+  font-family:var(--serif);
+  font-size:1rem;
+  color:var(--sage);
+  flex-shrink:0;
+  line-height:1.3;
+}
+.finding-text{font-size:0.82rem;color:var(--ink-soft);line-height:1.65;font-weight:300}
+.finding-text strong{font-weight:500;color:var(--ink)}
+
+.pillar-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.5rem}
+.pillar-m{
+  padding:1rem;
+  border-radius:4px;
+  background:rgba(165,193,157,0.1);
+  border-left:3px solid var(--sage);
+}
+.pillar-m-title{font-weight:500;font-size:0.84rem;color:var(--forest);margin-bottom:0.3rem}
+.pillar-m-body{font-size:0.76rem;color:var(--ink-soft);line-height:1.6;font-weight:300}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-top:0.5rem}
+.cat-card{
+  border-radius:4px;
+  padding:0.9rem 1rem;
+}
+.cat-card-name{font-weight:500;font-size:0.84rem;margin-bottom:0.25rem}
+.cat-card-body{font-size:0.75rem;line-height:1.55;font-weight:300}
+
+.palette-row{display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center}
+.pal-swatch{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pal-dot{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.5);box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+.pal-name{font-size:0.6rem;color:var(--ink-soft);text-align:center}
+.pal-hex{font-size:0.56rem;color:rgba(0,0,0,0.35);font-family:monospace}
+
+.coming-soon{
+  text-align:center;
+  padding:3rem 2rem;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:1.1rem;
+  color:var(--ink-soft);
+  opacity:0.45;
+}
+
+/* scrollbar */
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-track{background:transparent}
+.modal::-webkit-scrollbar-thumb{background:var(--mist);border-radius:2px}
+
+/* TAG COLORS */
+.tag-audit{background:rgba(196,153,90,0.12);color:#8a6530}
+.tag-strategy{background:rgba(74,127,165,0.12);color:var(--blue)}
+.tag-typeface{background:rgba(79,100,84,0.12);color:var(--forest)}
+.tag-mascot{background:rgba(224,120,48,0.14);color:var(--orange)}
+.tag-story{background:rgba(184,64,64,0.12);color:var(--red)}
+.tag-templates{background:rgba(212,160,23,0.12);color:#9a7010}
+.tag-schedule{background:rgba(165,193,157,0.25);color:var(--forest)}
+
+.strip-audit{background:linear-gradient(to right,#c4995a,#e8c47a)}
+.strip-strategy{background:linear-gradient(to right,var(--blue),#7ab0d4)}
+.strip-typeface{background:linear-gradient(to right,var(--forest),var(--sage))}
+.strip-mascot{background:linear-gradient(to right,var(--orange),#f0a860)}
+.strip-story{background:linear-gradient(to right,var(--red),#d47070)}
+.strip-templates{background:linear-gradient(to right,var(--yellow),#e8c84a)}
+.strip-schedule{background:linear-gradient(to right,var(--sage),var(--sage-light,#c8dcc3))}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="board-header">
+  <div class="brand-lock">
+    <div class="brand-name">Eco<span>Lattice</span></div>
+    <div class="brand-tagline">Brand Strategy Board · Design Assignment</div>
+  </div>
+  <div class="header-note">
+    Click any card to open<br/>
+    Spring 2025
+  </div>
+</header>
+<div class="pin-line"></div>
+
+<!-- BOARD -->
+<div class="board">
+
+  <!-- 1. VISUAL AUDIT -->
+  <div class="card" data-cat="audit" onclick="openCard('audit')">
+    <div class="card-strip strip-audit"></div>
+    <div class="card-tag tag-audit">01 — Research</div>
+    <div class="audit-bars">
+      <div class="audit-bar-row">Identification<div class="audit-bar-track"><div class="audit-bar-fill" style="width:30%"></div></div></div>
+      <div class="audit-bar-row">Posting quality<div class="audit-bar-track"><div class="audit-bar-fill" style="width:50%"></div></div></div>
+      <div class="audit-bar-row">Consistency<div class="audit-bar-track"><div class="audit-bar-fill" style="width:25%"></div></div></div>
+      <div class="audit-bar-row">Engagement<div class="audit-bar-track"><div class="audit-bar-fill" style="width:20%"></div></div></div>
+    </div>
+    <div class="card-title">Visual <em>Audit</em></div>
+    <div class="card-preview">Instagram & LinkedIn analysed — identification gaps, bio weaknesses, posting inconsistency, and engagement issues surfaced.</div>
+    <div class="card-footer">
+      <div class="card-num">01</div>
+      <div class="card-open">Open <svg viewBox="0 0 12 12" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+    </div>
+  </div>
+
+  <!-- 2. CREATIVE STRATEGY -->
+  <div class="card" data-cat="strategy" onclick="openCard('strategy')">
+    <div class="card-strip strip-strategy"></div>
+    <div class="card-tag tag-strategy">02 — Direction</div>
+    <div class="category-dots">
+      <div class="cat-dot" style="background:var(--orange)"></div>
+      <div class="cat-dot" style="background:var(--blue)"></div>
+      <div class="cat-dot" style="background:var(--yellow)"></div>
+      <div class="cat-dot" style="background:var(--white);border:1.5px solid #ccc"></div>
+      <div class="cat-dot" style="background:var(--red)"></div>
+    </div>
+    <div class="card-title">Creative <em>Strategy</em></div>
+    <div class="card-preview">5 content categories defined. A new expressive positioning for EcoLattice that shows personality, process, and purpose.</div>
+    <div class="card-footer">
+      <div class="card-num">02</div>
+      <div class="card-open">Open <svg viewBox="0 0 12 12" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+    </div>
+  </div>
+
+  <!-- 3. BRAND STORY -->
+  <div class="card" data-cat="story" onclick="openCard('story')">
+    <div class="card-strip strip-story"></div>
+    <div class="card-tag tag-story">03 — Messaging</div>
+    <div class="highlight-box" style="background:rgba(184,64,64,0.06);color:var(--red);font-size:0.72rem;padding:0.6rem 0.75rem;margin-bottom:0.75rem;">
+      "A material intelligence company."
+    </div>
+    <div class="card-title">Brand Story &amp; <em>Positioning</em></div>
+    <div class="card-preview">Not a foam brand. Not a lifestyle play. EcoLattice at the intersection of science, design and purposeful innovation.</div>
+    <div class="card-footer">
+      <div class="card-num">03</div>
+      <div class="card-open">Open <svg viewBox="0 0 12 12" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+    </div>
+  </div>
+
+  <!-- 4. TYPEFACE -->
+  <div class="card" data-cat="typeface" onclick="openCard('typeface')">
+    <div class="card-strip strip-typeface"></div>
+    <div class="card-tag tag-typeface">04 — Typography</div>
+    <div class="type-sample">Aa Bb Cc</div>
+    <div class="card-title"><em>Typeface</em> Selection</div>
+    <div class="card-preview">The right typeface pairing for a material intelligence brand — technical credibility meets warmth.</div>
+    <div class="card-footer">
+      <div class="card-num">04</div>
+      <div class="card-open">Open <svg viewBox="0 0 12 12" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+    </div>
+  </div>
+
+  <!-- 5. MASCOT -->
+  <div class="card" data-cat="mascot" onclick="openCard('mascot')">
+    <div class="card-strip strip-mascot"></div>
+    <div class="card-tag tag-mascot">05 — Character</div>
+    <!-- Latti mini preview SVG -->
+    <svg class="mascot-mini" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+      <!-- Hexagonal body -->
+      <polygon points="28,4 48,16 48,40 28,52 8,40 8,16" fill="#e07830"/>
+      <!-- Eyes -->
+      <circle cx="21" cy="27" r="4" fill="white"/>
+      <circle cx="35" cy="27" r="4" fill="white"/>
+      <circle cx="22" cy="27.5" r="2.2" fill="#1e241f"/>
+      <circle cx="36" cy="27.5" r="2.2" fill="#1e241f"/>
+      <circle cx="22.8" cy="26.5" r="0.9" fill="white"/>
+      <circle cx="36.8" cy="26.5" r="0.9" fill="white"/>
+      <!-- Nose -->
+      <ellipse cx="28" cy="33" rx="3" ry="2" fill="#c45a10"/>
+      <!-- Ears -->
+      <polygon points="14,16 8,6 20,10" fill="#e07830"/>
+      <polygon points="42,16 48,6 36,10" fill="#e07830"/>
+      <polygon points="15,15 10,8 19,12" fill="#f0a060"/>
+      <polygon points="41,15 46,8 37,12" fill="#f0a060"/>
+      <!-- Beret -->
+      <ellipse cx="28" cy="12" rx="13" ry="5" fill="#1e241f"/>
+      <ellipse cx="28" cy="10" rx="9" ry="3.5" fill="#2a3a2c"/>
+      <circle cx="38" cy="10" r="2.5" fill="#1e241f"/>
+      <!-- Whiskers -->
+      <line x1="6" y1="32" x2="20" y2="34" stroke="#f0a060" stroke-width="0.8" opacity="0.7"/>
+      <line x1="6" y1="35" x2="20" y2="35" stroke="#f0a060" stroke-width="0.8" opacity="0.7"/>
+      <line x1="36" y1="34" x2="50" y2="32" stroke="#f0a060" stroke-width="0.8" opacity="0.7"/>
+      <line x1="36" y1="35" x2="50" y2="35" stroke="#f0a060" stroke-width="0.8" opacity="0.7"/>
+    </svg>
+    <div class="card-title">Meet <em>Latti</em></div>
+    <div class="card-preview">An origami cat in a french beret. Hexagonal, orange, professional and playful — EcoLattice's visual storyteller.</div>
+    <div class="card-footer">
+      <div class="card-num">05</div>
+      <div class="card-open">Open <svg viewBox="0 0 12 12" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+    </div>
+  </div>
+
+  <!-- 6. TEMPLATES -->
+  <div class="card" data-cat="templates" onclick="openCard('templates')">
+    <div class="card-strip strip-templates"></div>
+    <div class="card-tag tag-templates">06 — Digital Assets</div>
+    <div class="category-dots" style="margin-bottom:0.75rem">
+      <div class="cat-dot" style="background:var(--orange)"></div>
+      <div class="cat-dot" style="background:var(--blue)"></div>
+      <div class="cat-dot" style="background:var(--yellow)"></div>
+      <div class="cat-dot" style="background:#e8e6e0;border:1.5px solid #ccc"></div>
+      <div class="cat-dot" style="background:var(--red)"></div>
+    </div>
+    <div class="card-title">SM <em>Templates</em></div>
+    <div class="card-preview">5 template categories — Announcements, Know the Brand, Fun + Process, Product, and Collabs & Events.</div>
+    <div class="card-footer">
+      <div class="card-num">06</div>
+      <div class="card-open">Open <svg viewBox="0 0 12 12" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+    </div>
+  </div>
+
+  <!-- 7. SCHEDULE -->
+  <div class="card" data-cat="schedule" onclick="openCard('schedule')">
+    <div class="card-strip strip-schedule"></div>
+    <div class="card-tag tag-schedule">07 — Planning</div>
+    <div class="mini-swatches" style="margin-bottom:0.75rem">
+      <div class="mini-swatch" style="background:var(--orange)"></div>
+      <div class="mini-swatch" style="background:var(--blue)"></div>
+      <div class="mini-swatch" style="background:var(--yellow)"></div>
+      <div class="mini-swatch" style="background:#e8e6e0;border:1.5px solid #ccc"></div>
+      <div class="mini-swatch" style="background:var(--red)"></div>
+    </div>
+    <div class="card-title">Posting <em>Schedule</em></div>
+    <div class="card-preview">A weekly social media rhythm mapped across all 5 content categories. Consistent cadence, varied formats.</div>
+    <div class="card-footer">
+      <div class="card-num">07</div>
+      <div class="card-open">Open <svg viewBox="0 0 12 12" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+    </div>
+  </div>
+
+  <!-- ABOUT CARD (wide) -->
+  <div class="card" data-cat="audit" style="grid-column:span 1;transform:rotate(0.4deg)" onclick="">
+    <div class="card-strip" style="background:linear-gradient(to right,var(--sage),var(--forest))"></div>
+    <div class="card-tag" style="background:rgba(165,193,157,0.2);color:var(--forest)">About</div>
+    <div class="card-title" style="font-size:0.95rem;margin-bottom:0.6rem">EcoLattice</div>
+    <div class="card-preview" style="font-size:0.72rem">Transforming waste into circular resources, shaping the future of design and sustainability. Sustainable materials combining recycled TPEs with 3D printing — for automotive, interiors, and wellness.</div>
+    <div style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px dashed rgba(0,0,0,0.1);font-size:0.65rem;color:var(--forest);opacity:0.7;font-style:italic;">Material Intelligence Company</div>
+  </div>
+
+</div>
+
+<!-- ─── OVERLAY / MODAL ─────────────────────────── -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-eyebrow" id="modal-eyebrow"></div>
+        <div class="modal-title" id="modal-title"></div>
+      </div>
+      <button class="modal-close" onclick="closeAll()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const content = {
+  audit:{
+    eyebrow:'01 — Research',
+    title:'Visual <em>Audit</em>',
+    body:`
+      <div class="modal-section">
+        <div class="ms-label">Instagram Analysis</div>
+        <div class="finding-list">
+          <div class="finding"><div class="finding-num">1</div><div class="finding-text"><strong>Identification:</strong> They identify as an interior design studio — limiting them to a constrained idea in the consumer's mind, while they actually reimagine all kinds of materials for various purposes.</div></div>
+          <div class="finding"><div class="finding-num">2</div><div class="finding-text"><strong>Bio:</strong> Describes EcoLattice as a foam brand using sustainable materials. Doesn't explain what they make, sell, or stand for — a missed first impression.</div></div>
+          <div class="finding"><div class="finding-num">3</div><div class="finding-text"><strong>Verified profile:</strong> Meta verified tag purchased — signals professionalism and credibility. A good move.</div></div>
+          <div class="finding"><div class="finding-num">4</div><div class="finding-text"><strong>CTAs:</strong> Links to website, Facebook, LinkedIn. However, their separate shopping Instagram page isn't mentioned in the bio — a clear missed opportunity.</div></div>
+          <div class="finding"><div class="finding-num">5</div><div class="finding-text"><strong>Highlights:</strong> Good historical record of exhibitions and external engagements — builds credibility. But the shop highlight shows too few products to be genuinely informative.</div></div>
+          <div class="finding"><div class="finding-num">6</div><div class="finding-text"><strong>Posting style:</strong> Sophisticated, artistic, light colours, product-oriented — but nothing that surprises. Reels don't retain attention. Posts are often hard to understand at a glance without reading the caption. There's a warmth, but no symmetry or system.</div></div>
+          <div class="finding"><div class="finding-num">7</div><div class="finding-text"><strong>Multiple handles:</strong> Splitting the audience across two Instagram pages dilutes reach and creates confusion. Should be consolidated.</div></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">LinkedIn Analysis</div>
+        <div class="finding-list">
+          <div class="finding" style="border-left-color:var(--blue)"><div class="finding-num" style="color:var(--blue)">1</div><div class="finding-text"><strong>Bio:</strong> Talks about AI, 3D printing, and innovative materials. Tagline: "Revolutionising sustainability with advanced tech." More accurate to the brand's actual work — but still not punchy enough.</div></div>
+          <div class="finding" style="border-left-color:var(--blue)"><div class="finding-num" style="color:var(--blue)">2</div><div class="finding-text"><strong>Presence:</strong> Sparse. Posts mostly cover collaborations and exhibition participation. No consistent content strategy or voice.</div></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">Brand Colour Palette</div>
+        <div class="palette-row">
+          <div class="pal-swatch"><div class="pal-dot" style="background:#a5c19d"></div><div class="pal-name">Sage</div><div class="pal-hex">#a5c19d</div></div>
+          <div class="pal-swatch"><div class="pal-dot" style="background:#4f6454"></div><div class="pal-name">Forest</div><div class="pal-hex">#4f6454</div></div>
+          <div class="pal-swatch"><div class="pal-dot" style="background:#d8d7e1"></div><div class="pal-name">Mist</div><div class="pal-hex">#d8d7e1</div></div>
+          <div class="pal-swatch"><div class="pal-dot" style="background:#e07830"></div><div class="pal-name">Orange</div><div class="pal-hex">#e07830</div></div>
+          <div class="pal-swatch"><div class="pal-dot" style="background:#f2efe8"></div><div class="pal-name">Cream</div><div class="pal-hex">#f2efe8</div></div>
+          <div class="pal-swatch"><div class="pal-dot" style="background:#1e241f"></div><div class="pal-name">Ink</div><div class="pal-hex">#1e241f</div></div>
+        </div>
+      </div>
+    `
+  },
+  strategy:{
+    eyebrow:'02 — Direction',
+    title:'Creative <em>Strategy</em>',
+    body:`
+      <div class="modal-section">
+        <div class="ms-label">The Problem</div>
+        <div class="highlight-box" style="background:rgba(74,127,165,0.07);color:var(--blue);">
+          "It's very difficult to understand their communication style — it's not consistent. I cannot visualise who I am talking to, or what personality I am engaging with."
+        </div>
+        <div class="ms-text">The brand needs a strong character you can connect with and visualise when thinking about EcoLattice. It should start being more expressive about its personality, its process, its emotions and its creativity.</div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">Strategic Direction</div>
+        <div class="ms-text" style="margin-bottom:0.75rem">Create posts that can easily communicate the brand's true nature. Introduce new content categories and a new positioning that explains more about what EcoLattice actually stands for. <strong>Easily comprehensible visual style — the post should speak before the caption is read.</strong></div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">5 Content Categories</div>
+        <div class="cat-grid">
+          <div class="cat-card" style="background:rgba(224,120,48,0.1);border-left:3px solid var(--orange)">
+            <div class="cat-card-name" style="color:var(--orange)">🟠 Announcements</div>
+            <div class="cat-card-body">Anything the brand needs to communicate that doesn't fall under another category. News, updates, milestones.</div>
+          </div>
+          <div class="cat-card" style="background:rgba(74,127,165,0.1);border-left:3px solid var(--blue)">
+            <div class="cat-card-name" style="color:var(--blue)">🔵 Know the Brand</div>
+            <div class="cat-card-body">Who EcoLattice is, what it stands for — values and personality told visually so the message lands without reading the caption.</div>
+          </div>
+          <div class="cat-card" style="background:rgba(212,160,23,0.1);border-left:3px solid var(--yellow)">
+            <div class="cat-card-name" style="color:#9a7010">🟡 Fun + Process</div>
+            <div class="cat-card-body">Product being made, 3D printing footage, foam being squished, stress-tested, played with. The curious, experimental side.</div>
+          </div>
+          <div class="cat-card" style="background:rgba(0,0,0,0.04);border-left:3px solid #ccc">
+            <div class="cat-card-name" style="color:var(--ink)">⬜ Product</div>
+            <div class="cat-card-body">Product display with embedded specs. The visual does the selling — material data shown directly on the image, self-explanatory.</div>
+          </div>
+          <div class="cat-card" style="background:rgba(184,64,64,0.08);border-left:3px solid var(--red);grid-column:span 2">
+            <div class="cat-card-name" style="color:var(--red)">🔴 Collabs & Events</div>
+            <div class="cat-card-body">All external participation — exhibitions, gallery collabs, designer collabs, brand collabs, institutional partnerships — unified into one template.</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  story:{
+    eyebrow:'03 — Messaging',
+    title:'Brand Story &amp; <em>Positioning</em>',
+    body:`
+      <div class="modal-section">
+        <div class="ms-label">Brand Description</div>
+        <div class="ms-text">Transforming waste into circular resources, EcoLattice is shaping the future of design and sustainability. By combining recycled thermoplastic elastomers (TPEs) with 3D printing, EcoLattice offers sustainable materials — foams that balance flexibility and lightness to create customised, high-performance solutions for <strong>automotive, interiors, and wellness</strong>.</div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">Core Positioning</div>
+        <div class="highlight-box" style="background:rgba(184,64,64,0.07);color:var(--red);font-size:1.15rem;">
+          "EcoLattice is a material intelligence company, one that uses design thinking and digital manufacturing to reimagine what materials can do."
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">What EcoLattice Is Not — and Is</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-top:0.5rem">
+          <div style="padding:1rem;border-radius:4px;background:rgba(184,64,64,0.06);border:1px dashed rgba(184,64,64,0.2)">
+            <div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);margin-bottom:0.5rem;font-weight:500">Not this</div>
+            <div style="font-size:0.82rem;color:var(--ink-soft);line-height:1.7">Not a foam company.<br/>Not a lifestyle brand.<br/>Not an interior studio.</div>
+          </div>
+          <div style="padding:1rem;border-radius:4px;background:rgba(79,100,84,0.07);border:1px dashed rgba(79,100,84,0.2)">
+            <div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--forest);margin-bottom:0.5rem;font-weight:500">This</div>
+            <div style="font-size:0.82rem;color:var(--ink-soft);line-height:1.7"><strong>A material intelligence company</strong> — at the intersection of science, design, and purposeful innovation.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">Brand Pillars</div>
+        <div class="pillar-grid">
+          <div class="pillar-m"><div class="pillar-m-title">Circular by design</div><div class="pillar-m-body">Waste is a raw material. Every product begins where something else ended.</div></div>
+          <div class="pillar-m"><div class="pillar-m-title">Material intelligence</div><div class="pillar-m-body">Science meets design thinking. Not just making materials — reimagining them.</div></div>
+          <div class="pillar-m"><div class="pillar-m-title">Customisation at scale</div><div class="pillar-m-body">3D printing enables high-performance bespoke solutions — not off-the-shelf.</div></div>
+          <div class="pillar-m"><div class="pillar-m-title">Multi-sector reach</div><div class="pillar-m-body">Automotive. Interiors. Wellness. The material adapts — the standard doesn't drop.</div></div>
+        </div>
+      </div>
+    `
+  },
+  typeface:{
+    eyebrow:'04 — Typography',
+    title:'<em>Typeface</em> Selection',
+    body:`
+      <div class="coming-soon">
+        Yet to be selected.<br/><br/>
+        <span style="font-size:0.78rem;font-family:'Epilogue',sans-serif;font-style:normal;opacity:0.5">This section will be updated once the typeface is finalised.</span>
+      </div>
+    `
+  },
+  mascot:{
+    eyebrow:'05 — Character Design',
+    title:'Meet <em>Latti</em>',
+    body:`
+      <div class="modal-section" style="display:flex;gap:2rem;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex-shrink:0">
+          <svg width="140" height="140" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="28,4 48,16 48,40 28,52 8,40 8,16" fill="#e07830"/>
+            <circle cx="21" cy="27" r="4" fill="white"/>
+            <circle cx="35" cy="27" r="4" fill="white"/>
+            <circle cx="22" cy="27.5" r="2.2" fill="#1e241f"/>
+            <circle cx="36" cy="27.5" r="2.2" fill="#1e241f"/>
+            <circle cx="22.8" cy="26.5" r="0.9" fill="white"/>
+            <circle cx="36.8" cy="26.5" r="0.9" fill="white"/>
+            <ellipse cx="28" cy="33" rx="3" ry="2" fill="#c45a10"/>
+            <polygon points="14,16 8,6 20,10" fill="#e07830"/>
+            <polygon points="42,16 48,6 36,10" fill="#e07830"/>
+            <polygon points="15,15 10,8 19,12" fill="#f0a060"/>
+            <polygon points="41,15 46,8 37,12" fill="#f0a060"/>
+            <ellipse cx="28" cy="12" rx="13" ry="5" fill="#1e241f"/>
+            <ellipse cx="28" cy="10" rx="9" ry="3.5" fill="#2a3a2c"/>
+            <circle cx="38" cy="10" r="2.5" fill="#1e241f"/>
+            <line x1="6" y1="32" x2="20" y2="34" stroke="#f0a060" stroke-width="0.8" opacity="0.7"/>
+            <line x1="6" y1="35" x2="20" y2="35" stroke="#f0a060" stroke-width="0.8" opacity="0.7"/>
+            <line x1="36" y1="34" x2="50" y2="32" stroke="#f0a060" stroke-width="0.8" opacity="0.7"/>
+            <line x1="36" y1="35" x2="50" y2="35" stroke="#f0a060" stroke-width="0.8" opacity="0.7"/>
+          </svg>
+          <div style="text-align:center;margin-top:0.5rem;font-size:0.65rem;color:var(--orange);letter-spacing:0.1em;text-transform:uppercase">Latti — placeholder</div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <div class="ms-label">About Latti</div>
+          <div class="ms-text" style="margin-bottom:1rem">An origami cat wearing a French beret. Hexagonal, orange, creative and professional — Latti is EcoLattice's visual storyteller and brand companion.</div>
+          <div class="ms-label">Why a cat?</div>
+          <div class="ms-text" style="margin-bottom:1rem">The cat follows the same identity as the brand does — curious, independent, a little mysterious, but always purposeful. Cats explore, experiment, and always land on their feet.</div>
+          <div class="ms-label">Design Brief</div>
+          <div class="ms-text">Hexagonal shape (echoing the lattice structure). Orange colourway. Creative and professional aesthetic. Used in stories, posts, reels and the website — to explain various elements of the brand visually.</div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">First Use Case</div>
+        <div class="finding" style="border-left-color:var(--orange)">
+          <div class="finding-num" style="color:var(--orange)">→</div>
+          <div class="finding-text">Latti's debut post: <strong>"What is EcoLattice and what does it do?"</strong> — Latti explains the brand in a visual, engaging, personality-driven format. Sets the tone for all future mascot-led content.</div>
+        </div>
+        <div style="margin-top:0.75rem;padding:0.75rem 1rem;border-radius:4px;background:rgba(224,120,48,0.06);font-size:0.78rem;color:var(--orange);font-style:italic">
+          ✦ Final mascot illustration to be added — placeholder shown above.
+        </div>
+      </div>
+    `
+  },
+  templates:{
+    eyebrow:'06 — Digital Assets',
+    title:'SM <em>Templates</em>',
+    body:`
+      <div class="modal-section">
+        <div class="ms-label">Template Categories</div>
+        <div class="cat-grid">
+          <div class="cat-card" style="background:rgba(224,120,48,0.1);border-left:3px solid var(--orange)">
+            <div class="cat-card-name" style="color:var(--orange)">🟠 Announcements</div>
+            <div class="cat-card-body" style="font-style:italic;opacity:0.6">Soon to be uploaded</div>
+          </div>
+          <div class="cat-card" style="background:rgba(74,127,165,0.1);border-left:3px solid var(--blue)">
+            <div class="cat-card-name" style="color:var(--blue)">🔵 Know the Brand</div>
+            <div class="cat-card-body" style="font-style:italic;opacity:0.6">Soon to be uploaded</div>
+          </div>
+          <div class="cat-card" style="background:rgba(212,160,23,0.1);border-left:3px solid var(--yellow)">
+            <div class="cat-card-name" style="color:#9a7010">🟡 Fun + Process</div>
+            <div class="cat-card-body" style="font-style:italic;opacity:0.6">Soon to be uploaded</div>
+          </div>
+          <div class="cat-card" style="background:rgba(0,0,0,0.04);border-left:3px solid #ccc">
+            <div class="cat-card-name" style="color:var(--ink)">⬜ Product</div>
+            <div class="cat-card-body" style="font-style:italic;opacity:0.6">Soon to be uploaded</div>
+          </div>
+          <div class="cat-card" style="background:rgba(184,64,64,0.08);border-left:3px solid var(--red);grid-column:span 2">
+            <div class="cat-card-name" style="color:var(--red)">🔴 Collabs & Events</div>
+            <div class="cat-card-body" style="font-style:italic;opacity:0.6">Soon to be uploaded</div>
+          </div>
+        </div>
+      </div>
+      <div class="coming-soon" style="padding:1.5rem 0 0">Templates in progress — assets will be pinned here when ready.</div>
+    `
+  },
+  schedule:{
+    eyebrow:'07 — Planning',
+    title:'Posting <em>Schedule</em>',
+    body:`
+      <div class="modal-section">
+        <div class="ms-label">Weekly Rhythm</div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:0.78rem;min-width:480px">
+            <thead>
+              <tr>
+                ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<th style="padding:0.5rem;font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-soft);opacity:0.5;font-weight:500;text-align:left;border-bottom:1px solid rgba(0,0,0,0.08)">${d}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:0.5rem;vertical-align:top"><div style="background:rgba(74,127,165,0.12);color:var(--blue);border-radius:3px;padding:0.35rem 0.5rem;font-size:0.72rem;line-height:1.4"><strong>Know<br/>the Brand</strong><br/>Brand value visual</div></td>
+                <td style="padding:0.5rem;vertical-align:top"><div style="background:rgba(0,0,0,0.04);border:1px solid #ddd;border-radius:3px;padding:0.35rem 0.5rem;font-size:0.72rem;line-height:1.4"><strong>Product</strong><br/>Spec-embedded display</div></td>
+                <td style="padding:0.5rem;vertical-align:top"><div style="background:rgba(212,160,23,0.12);color:#9a7010;border-radius:3px;padding:0.35rem 0.5rem;font-size:0.72rem;line-height:1.4"><strong>Fun +<br/>Process</strong><br/>3D print reel</div></td>
+                <td style="padding:0.5rem;vertical-align:top"><div style="background:rgba(224,120,48,0.12);color:var(--orange);border-radius:3px;padding:0.35rem 0.5rem;font-size:0.72rem;line-height:1.4"><strong>Announce</strong><br/>News / update</div></td>
+                <td style="padding:0.5rem;vertical-align:top"><div style="background:rgba(74,127,165,0.12);color:var(--blue);border-radius:3px;padding:0.35rem 0.5rem;font-size:0.72rem;line-height:1.4"><strong>Know<br/>the Brand</strong><br/>Latti explains</div></td>
+                <td style="padding:0.5rem;vertical-align:top"><div style="background:rgba(184,64,64,0.1);color:var(--red);border-radius:3px;padding:0.35rem 0.5rem;font-size:0.72rem;line-height:1.4"><strong>Collab /<br/>Event</strong><br/>Exhibition post</div></td>
+                <td style="padding:0.5rem;vertical-align:top"><div style="background:rgba(212,160,23,0.12);color:#9a7010;border-radius:3px;padding:0.35rem 0.5rem;font-size:0.72rem;line-height:1.4"><strong>Fun +<br/>Process</strong><br/>Behind the foam</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">Posting Frequency</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-top:0.5rem">
+          <div style="text-align:center;padding:1rem;background:rgba(0,0,0,0.03);border-radius:6px">
+            <div style="font-family:var(--serif);font-size:1.8rem;color:var(--forest);font-style:italic">7×</div>
+            <div style="font-size:0.65rem;color:var(--ink-soft);opacity:0.6;text-transform:uppercase;letter-spacing:0.08em">Posts/week</div>
+          </div>
+          <div style="text-align:center;padding:1rem;background:rgba(0,0,0,0.03);border-radius:6px">
+            <div style="font-family:var(--serif);font-size:1.8rem;color:var(--forest);font-style:italic">2×</div>
+            <div style="font-size:0.65rem;color:var(--ink-soft);opacity:0.6;text-transform:uppercase;letter-spacing:0.08em">Reels/week</div>
+          </div>
+          <div style="text-align:center;padding:1rem;background:rgba(0,0,0,0.03);border-radius:6px">
+            <div style="font-family:var(--serif);font-size:1.8rem;color:var(--forest);font-style:italic">5</div>
+            <div style="font-size:0.65rem;color:var(--ink-soft);opacity:0.6;text-transform:uppercase;letter-spacing:0.08em">Categories</div>
+          </div>
+          <div style="text-align:center;padding:1rem;background:rgba(0,0,0,0.03);border-radius:6px">
+            <div style="font-family:var(--serif);font-size:1.8rem;color:var(--forest);font-style:italic">IG</div>
+            <div style="font-size:0.65rem;color:var(--ink-soft);opacity:0.6;text-transform:uppercase;letter-spacing:0.08em">Primary</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="ms-label">Category Legend</div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.25rem">
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--ink-soft)"><div style="width:10px;height:10px;border-radius:2px;background:var(--orange)"></div>Announcements</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--ink-soft)"><div style="width:10px;height:10px;border-radius:2px;background:var(--blue)"></div>Know the Brand</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--ink-soft)"><div style="width:10px;height:10px;border-radius:2px;background:var(--yellow)"></div>Fun + Process</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--ink-soft)"><div style="width:10px;height:10px;border-radius:2px;background:#ccc"></div>Product</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--ink-soft)"><div style="width:10px;height:10px;border-radius:2px;background:var(--red)"></div>Collabs & Events</div>
+        </div>
+      </div>
+    `
+  }
+};
+
+function openCard(key){
+  const d=content[key];
+  if(!d)return;
+  document.getElementById('modal-eyebrow').innerHTML=d.eyebrow;
+  document.getElementById('modal-title').innerHTML=d.title;
+  document.getElementById('modal-body').innerHTML=d.body;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeAll(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function closeModal(e){
+  if(e.target===document.getElementById('overlay'))closeAll();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+</script>
+</body>
+</html>
